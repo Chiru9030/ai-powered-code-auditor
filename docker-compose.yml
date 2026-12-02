@@ -1,0 +1,36 @@
+services:
+  code-auditor:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ghcr.io/chiru9030/ai-powered-code-auditor:v1.0.0
+    ports:
+      - "${PORT:-8000}:8000"
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "8000"
+      DATA_DIR: "/app/data"
+      AUDITOR_API_KEY: "${AUDITOR_API_KEY:-change-auditor-key-in-prod!!}"
+      SESSION_SECRET: "${SESSION_SECRET:-change-session-secret-in-prod!!}"
+      GITHUB_WEBHOOK_SECRET: "${GITHUB_WEBHOOK_SECRET:-}"
+      GEMINI_API_KEY: "${GEMINI_API_KEY:-}"
+      GEMINI_MODEL: "${GEMINI_MODEL:-gemini-2.5-flash}"
+      RATE_LIMIT_RPM: "${RATE_LIMIT_RPM:-120}"
+      LOG_LEVEL: "${LOG_LEVEL:-INFO}"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    volumes:
+      - auditor_data:/app/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8000/healthz >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  auditor_data:

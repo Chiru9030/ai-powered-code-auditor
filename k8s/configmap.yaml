@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: code-auditor-config
+  namespace: code-auditor
+data:
+  HOST: "0.0.0.0"
+  PORT: "8000"
+  DATA_DIR: "/app/data"
+  GEMINI_MODEL: "gemini-2.5-flash"
+  RATE_LIMIT_RPM: "120"
+  LOG_LEVEL: "INFO"

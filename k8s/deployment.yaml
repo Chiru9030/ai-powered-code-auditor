@@ -1,0 +1,84 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: code-auditor
+  namespace: code-auditor
+  labels:
+    app: code-auditor
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: code-auditor
+  template:
+    metadata:
+      labels:
+        app: code-auditor
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+      containers:
+        - name: code-auditor
+          image: ghcr.io/chiru9030/ai-powered-code-auditor:v1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: code-auditor-config
+          env:
+            - name: AUDITOR_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: code-auditor-secrets
+                  key: AUDITOR_API_KEY
+                  optional: true
+            - name: SESSION_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: code-auditor-secrets
+                  key: SESSION_SECRET
+                  optional: true
+            - name: GEMINI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: code-auditor-secrets
+                  key: GEMINI_API_KEY
+                  optional: true
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 15
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8000
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          volumeMounts:
+            - name: data-vol
+              mountPath: /app/data
+            - name: tmp-vol
+              mountPath: /tmp
+      volumes:
+        - name: data-vol
+          emptyDir: {}
+        - name: tmp-vol
+          emptyDir: {}

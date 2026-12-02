@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI-Powered Code Auditor v1.0 | AST SAST &amp; SARIF v2.1 Gate</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">CA</div>
+        <div>
+          <div class="title-row">
+            <h1>AI-Powered Code Auditor</h1>
+            <span class="badge">PYTHON AST + SARIF v2.1 • v1.0</span>
+          </div>
+          <p class="subtitle">CI/CD Merge Gatekeeper • SQLi / RCE / Deserialization Detector • Gemini CWE Remediation</p>
+        </div>
+      </div>
+
+      <div class="auth-bar">
+        <span id="authStatus" class="pill pill-locked">OPERATOR LOCKED</span>
+        <input id="apiKeyInput" type="password" placeholder="Auditor API Key">
+        <button id="authBtn" type="button" class="btn btn-primary">Authenticate</button>
+      </div>
+    </header>
+
+    <section class="kpis">
+      <article class="kpi">
+        <span class="kpi-label">AUDITED REVISIONS</span>
+        <strong id="kpiRuns" class="kpi-val accent-cyan">0</strong>
+        <span class="kpi-sub">SQLite WAL Persistence</span>
+      </article>
+      <article class="kpi">
+        <span class="kpi-label">BLOCKED PULL REQUESTS</span>
+        <strong id="kpiBlocked" class="kpi-val accent-rose">0</strong>
+        <span class="kpi-sub">Critical / Multi-High Gate</span>
+      </article>
+      <article class="kpi">
+        <span class="kpi-label">LAST SECURITY SCORE</span>
+        <strong id="kpiScore" class="kpi-val accent-emerald">—</strong>
+        <span class="kpi-sub">OWASP AST Weighted Score</span>
+      </article>
+      <article class="kpi">
+        <span class="kpi-label">EXPORT FORMAT</span>
+        <strong class="kpi-val">SARIF 2.1</strong>
+        <span class="kpi-sub">GitHub Code Scanning Ready</span>
+      </article>
+    </section>
+
+    <nav class="tabs" role="tablist">
+      <button type="button" class="tab active" data-tab="auditPanel">AST Merge Gate Scanner</button>
+      <button type="button" class="tab" data-tab="sarifPanel">SARIF v2.1 Report</button>
+      <button type="button" class="tab" data-tab="historyPanel">CI Run Ledger</button>
+    </nav>
+
+    <main>
+      <section id="auditPanel" class="panel active">
+        <form id="auditForm" class="card">
+          <div class="grid-3">
+            <div class="field">
+              <label for="repoName">Repository</label>
+              <input id="repoName" type="text" value="Chiru9030/payments-core" required>
+            </div>
+            <div class="field">
+              <label for="filePath">Changed File Path</label>
+              <input id="filePath" type="text" value="app/repository.py" required>
+            </div>
+            <div class="field">
+              <label for="langSelect">Language Parser</label>
+              <select id="langSelect">
+                <option value="python">Python (AST NodeVisitor)</option>
+                <option value="javascript">JavaScript (DOM/Exec Pattern)</option>
+                <option value="go">Go (TLS/CWE Checks)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field spacer">
+            <label for="codeInput">Pull Request Diff / Source Snippet</label>
+            <textarea id="codeInput" rows="8">import hashlib
+import subprocess
+
+def fetch_invoice(cursor, invoice_id, user_expr):
+    cursor.execute(f"SELECT * FROM invoices WHERE id = {invoice_id}")
+    digest = hashlib.md5(user_expr.encode()).hexdigest()
+    return eval(user_expr), digest</textarea>
+          </div>
+
+          <div class="bar-end spacer">
+            <button id="runAuditBtn" type="submit" class="btn btn-primary">Run AST Audit &amp; Gate Check</button>
+          </div>
+        </form>
+
+        <div class="grid-2">
+          <article class="card">
+            <div class="card-head">
+              <h2>Findings &amp; CWE Mapping</h2>
+              <span id="gateBadge" class="pill">Awaiting Scan</span>
+            </div>
+            <div id="findingsBox" class="empty-note">Authenticate and submit code above to evaluate PR merge readiness.</div>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <h2>AI Remediation Summary</h2>
+              <span class="pill pill-ready">CWE Guidance</span>
+            </div>
+            <p id="aiSummaryBox" class="summary-text">Remediation guidance appears cleanly after each AST scan.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="sarifPanel" class="panel">
+        <article class="card">
+          <div class="card-head">
+            <h2>Generated SARIF v2.1.0 Artifact</h2>
+            <span class="pill">https://json.schemastore.org/sarif-2.1.0.json</span>
+          </div>
+          <pre id="sarifOutput" class="code-box">Run an AST audit to inspect full SARIF v2.1.0 rules and physical locations.</pre>
+        </article>
+      </section>
+
+      <section id="historyPanel" class="panel">
+        <article class="card">
+          <div class="card-head">
+            <h2>Persisted Audit Runs</h2>
+            <button id="refreshRunsBtn" type="button" class="btn btn-ghost">Refresh</button>
+          </div>
+          <div id="runsList" class="empty-note">No audit runs loaded yet.</div>
+        </article>
+      </section>
+    </main>
+
+    <div id="toast" class="toast hidden" role="status"></div>
+  </div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
